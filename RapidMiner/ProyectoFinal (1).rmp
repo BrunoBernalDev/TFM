@@ -1,0 +1,571 @@
+<?xml version="1.0" encoding="UTF-8"?><process version="12.0.005">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="12.0.005" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <parameter key="random_seed" value="2001"/>
+    <parameter key="send_mail" value="never"/>
+    <parameter key="notification_email" value=""/>
+    <parameter key="process_duration_for_mail" value="30"/>
+    <parameter key="encoding" value="SYSTEM"/>
+    <process expanded="true">
+      <operator activated="false" class="retrieve" compatibility="12.0.005" expanded="true" height="68" name="Retrieve Accident_Information" width="90" x="112" y="34">
+        <parameter key="repository_entry" value="//LimpiezaDeDatosFinal/Accident_Information"/>
+      </operator>
+      <operator activated="false" class="retrieve" compatibility="12.0.005" expanded="true" height="68" name="Retrieve Vehicle_Information" width="90" x="112" y="136">
+        <parameter key="repository_entry" value="//LimpiezaDeDatosFinal/Vehicle_Information"/>
+      </operator>
+      <operator activated="false" class="concurrency:join" compatibility="12.0.005" expanded="true" height="82" name="Join" width="90" x="246" y="85">
+        <parameter key="remove_double_attributes" value="true"/>
+        <parameter key="join_type" value="inner"/>
+        <parameter key="use_id_attribute_as_key" value="false"/>
+        <list key="key_attributes">
+          <parameter key="Accident_Index" value="Accident_Index"/>
+        </list>
+        <parameter key="keep_both_join_attributes" value="false"/>
+        <description align="center" color="transparent" colored="false" width="126">UNION DE DATASETS</description>
+      </operator>
+      <operator activated="false" class="sample" compatibility="12.0.005" expanded="true" height="82" name="Sample" width="90" x="380" y="85">
+        <parameter key="sample" value="absolute"/>
+        <parameter key="balance_data" value="false"/>
+        <parameter key="sample_size" value="100000"/>
+        <parameter key="sample_ratio" value="0.1"/>
+        <parameter key="sample_probability" value="0.1"/>
+        <list key="sample_size_per_class"/>
+        <list key="sample_ratio_per_class"/>
+        <list key="sample_probability_per_class"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="false" class="multiply" compatibility="12.0.005" expanded="true" height="82" name="Multiply" width="90" x="514" y="85"/>
+      <operator activated="false" class="store" compatibility="12.0.005" expanded="true" height="68" name="Store" width="90" x="648" y="85">
+        <parameter key="repository_entry" value="//LimpiezaDeDatosFinal/SampleDatos"/>
+      </operator>
+      <operator activated="false" class="write_csv" compatibility="12.0.005" expanded="true" height="82" name="Write CSV" width="90" x="648" y="187">
+        <parameter key="csv_file" value="C:/Users/Bruno/Documents/SampleDatos.csv"/>
+        <parameter key="column_separator" value=";"/>
+        <parameter key="write_attribute_names" value="true"/>
+        <parameter key="quote_nominal_values" value="true"/>
+        <parameter key="format_date_attributes" value="true"/>
+        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
+        <parameter key="append_to_file" value="false"/>
+        <parameter key="encoding" value="SYSTEM"/>
+      </operator>
+      <operator activated="true" class="retrieve" compatibility="12.0.005" expanded="true" height="68" name="Retrieve accidents_clean_FINAL" width="90" x="45" y="340">
+        <parameter key="repository_entry" value="accidents_clean_FINAL"/>
+        <description align="center" color="transparent" colored="false" width="126">CSV DESPUES DE LIMPIARLO EN SPARK</description>
+      </operator>
+      <operator activated="true" class="filter_examples" compatibility="12.0.005" expanded="true" height="103" name="Filter Examples" width="90" x="179" y="340">
+        <parameter key="parameter_expression" value=""/>
+        <parameter key="condition_class" value="no_missing_attributes"/>
+        <parameter key="invert_filter" value="false"/>
+        <list key="filters_list"/>
+        <parameter key="filters_logic_and" value="true"/>
+        <parameter key="filters_check_metadata" value="true"/>
+      </operator>
+      <operator activated="true" class="blending:select_attributes" compatibility="12.0.005" expanded="true" height="82" name="Select Attributes" width="90" x="313" y="340">
+        <parameter key="type" value="exclude attributes"/>
+        <parameter key="attribute_filter_type" value="one attribute"/>
+        <parameter key="select_attribute" value="severity"/>
+        <parameter key="select_subset" value=""/>
+        <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+        <description align="center" color="transparent" colored="false" width="126">voy a quitar severity ya que teniendo severity num que a parte es la que voy a usar para el modelo, esta no me sirve para nada</description>
+      </operator>
+      <operator activated="true" class="nominal_to_numerical" compatibility="12.0.005" expanded="true" height="103" name="Nominal to Numerical" width="90" x="447" y="340">
+        <parameter key="return_preprocessing_model" value="false"/>
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="attribute" value=""/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="nominal"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="file_path"/>
+        <parameter key="block_type" value="single_value"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="single_value"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="coding_type" value="dummy coding"/>
+        <parameter key="use_comparison_groups" value="false"/>
+        <list key="comparison_groups"/>
+        <parameter key="unexpected_value_handling" value="all 0 and warning"/>
+        <parameter key="use_underscore_in_name" value="false"/>
+      </operator>
+      <operator activated="true" class="blending:set_role" compatibility="12.0.005" expanded="true" height="82" name="Set Role" width="90" x="581" y="340">
+        <list key="set_roles">
+          <parameter key="severity_num" value="label"/>
+        </list>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.0.005" expanded="true" height="124" name="Multiply (2)" width="90" x="715" y="340"/>
+      <operator activated="true" class="filter_examples" compatibility="12.0.005" expanded="true" height="103" name="Severity 3" width="90" x="1050" y="493">
+        <parameter key="parameter_expression" value=""/>
+        <parameter key="condition_class" value="custom_filters"/>
+        <parameter key="invert_filter" value="false"/>
+        <list key="filters_list">
+          <parameter key="filters_entry_key" value="severity_num.eq.3"/>
+        </list>
+        <parameter key="filters_logic_and" value="true"/>
+        <parameter key="filters_check_metadata" value="true"/>
+      </operator>
+      <operator activated="true" class="filter_examples" compatibility="12.0.005" expanded="true" height="103" name="Severity 2" width="90" x="1050" y="391">
+        <parameter key="parameter_expression" value=""/>
+        <parameter key="condition_class" value="custom_filters"/>
+        <parameter key="invert_filter" value="false"/>
+        <list key="filters_list">
+          <parameter key="filters_entry_key" value="severity_num.eq.2"/>
+        </list>
+        <parameter key="filters_logic_and" value="true"/>
+        <parameter key="filters_check_metadata" value="true"/>
+      </operator>
+      <operator activated="true" class="filter_examples" compatibility="12.0.005" expanded="true" height="103" name="Severity 1" width="90" x="1050" y="289">
+        <parameter key="parameter_expression" value=""/>
+        <parameter key="condition_class" value="custom_filters"/>
+        <parameter key="invert_filter" value="false"/>
+        <list key="filters_list">
+          <parameter key="filters_entry_key" value="severity_num.eq.1"/>
+        </list>
+        <parameter key="filters_logic_and" value="true"/>
+        <parameter key="filters_check_metadata" value="true"/>
+      </operator>
+      <operator activated="true" class="numerical_to_polynominal" compatibility="12.0.005" expanded="true" height="82" name="Numerical to Polynominal" width="90" x="1184" y="493">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="severity_num"/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="numeric"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="real"/>
+        <parameter key="block_type" value="value_series"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_series_end"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="sample" compatibility="12.0.005" expanded="true" height="82" name="Sample (4)" width="90" x="1318" y="493">
+        <parameter key="sample" value="absolute"/>
+        <parameter key="balance_data" value="true"/>
+        <parameter key="sample_size" value="2600"/>
+        <parameter key="sample_ratio" value="0.1"/>
+        <parameter key="sample_probability" value="0.1"/>
+        <list key="sample_size_per_class">
+          <parameter key="3" value="1328"/>
+        </list>
+        <list key="sample_ratio_per_class"/>
+        <list key="sample_probability_per_class"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="numerical_to_polynominal" compatibility="12.0.005" expanded="true" height="82" name="Numerical to Polynominal (2)" width="90" x="1184" y="289">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="severity_num"/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="numeric"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="real"/>
+        <parameter key="block_type" value="value_series"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_series_end"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="sample" compatibility="12.0.005" expanded="true" height="82" name="Sample (5)" width="90" x="1318" y="289">
+        <parameter key="sample" value="absolute"/>
+        <parameter key="balance_data" value="false"/>
+        <parameter key="sample_size" value="1328"/>
+        <parameter key="sample_ratio" value="0.1"/>
+        <parameter key="sample_probability" value="0.1"/>
+        <list key="sample_size_per_class">
+          <parameter key="1" value="4000"/>
+        </list>
+        <list key="sample_ratio_per_class"/>
+        <list key="sample_probability_per_class"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="numerical_to_polynominal" compatibility="12.0.005" expanded="true" height="82" name="Numerical to Polynominal (3)" width="90" x="1184" y="391">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="severity_num"/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="numeric"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="real"/>
+        <parameter key="block_type" value="value_series"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_series_end"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="sample" compatibility="12.0.005" expanded="true" height="82" name="Sample (6)" width="90" x="1318" y="391">
+        <parameter key="sample" value="absolute"/>
+        <parameter key="balance_data" value="false"/>
+        <parameter key="sample_size" value="1328"/>
+        <parameter key="sample_ratio" value="0.1"/>
+        <parameter key="sample_probability" value="0.1"/>
+        <list key="sample_size_per_class">
+          <parameter key="2" value="4000"/>
+        </list>
+        <list key="sample_ratio_per_class"/>
+        <list key="sample_probability_per_class"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="append" compatibility="12.0.005" expanded="true" height="124" name="Append" width="90" x="1452" y="391">
+        <parameter key="data_management" value="auto"/>
+        <parameter key="merge_type" value="all"/>
+      </operator>
+      <operator activated="true" class="blending:select_attributes" compatibility="12.0.005" expanded="true" height="82" name="Select Attributes (2)" width="90" x="1586" y="391">
+        <parameter key="type" value="exclude attributes"/>
+        <parameter key="attribute_filter_type" value="a subset"/>
+        <parameter key="select_attribute" value=""/>
+        <parameter key="select_subset" value="day_of_year␞month"/>
+        <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+      </operator>
+      <operator activated="true" class="blending:generate_columns" compatibility="12.0.005" expanded="true" height="82" name="Generate Attributes" width="90" x="1720" y="391">
+        <list key="function_descriptions">
+          <parameter key="fatal_ratio" value="if(severity_num == &quot;3&quot;, &quot;Fatal&quot;, &quot;No Fatal&quot;)"/>
+        </list>
+        <parameter key="keep_all_columns" value="true"/>
+        <parameter key="default_time_zone" value="Europe/Madrid"/>
+      </operator>
+      <operator activated="true" class="blending:set_role" compatibility="12.0.005" expanded="true" height="82" name="Set Role (2)" width="90" x="1854" y="391">
+        <list key="set_roles">
+          <parameter key="severity_num" value="regular"/>
+          <parameter key="fatal_ratio" value="label"/>
+        </list>
+      </operator>
+      <operator activated="true" class="blending:select_attributes" compatibility="12.0.005" expanded="true" height="82" name="Select Attributes (3)" width="90" x="1988" y="391">
+        <parameter key="type" value="exclude attributes"/>
+        <parameter key="attribute_filter_type" value="one attribute"/>
+        <parameter key="select_attribute" value="severity_num"/>
+        <parameter key="select_subset" value=""/>
+        <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.0.005" expanded="true" height="124" name="Multiply (3)" width="90" x="2122" y="391"/>
+      <operator activated="true" class="blending:split_data" compatibility="12.0.005" expanded="true" height="103" name="Split Data" width="90" x="2256" y="289">
+        <enumeration key="partitions">
+          <parameter key="ratio" value="0.7"/>
+          <parameter key="ratio" value="0.3"/>
+        </enumeration>
+        <parameter key="sampling_type" value="automatic"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="concurrency:parallel_decision_tree" compatibility="12.0.005" expanded="true" height="103" name="Decision Tree" width="90" x="2390" y="187">
+        <parameter key="criterion" value="information_gain"/>
+        <parameter key="maximal_depth" value="7"/>
+        <parameter key="apply_pruning" value="true"/>
+        <parameter key="confidence" value="0.25"/>
+        <parameter key="apply_prepruning" value="true"/>
+        <parameter key="minimal_gain" value="0.01"/>
+        <parameter key="minimal_leaf_size" value="10"/>
+        <parameter key="minimal_size_for_split" value="20"/>
+        <parameter key="number_of_prepruning_alternatives" value="3"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.0.005" expanded="true" height="103" name="Multiply (4)" width="90" x="2524" y="289"/>
+      <operator activated="true" class="apply_model" compatibility="12.0.005" expanded="true" height="82" name="Apply Model TEST" width="90" x="2658" y="391">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_classification" compatibility="12.0.005" expanded="true" height="82" name="test decision" width="90" x="2792" y="391">
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="true"/>
+        <parameter key="weighted_mean_recall" value="true"/>
+        <parameter key="weighted_mean_precision" value="true"/>
+        <parameter key="spearman_rho" value="false"/>
+        <parameter key="kendall_tau" value="false"/>
+        <parameter key="absolute_error" value="false"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="relative_error_lenient" value="false"/>
+        <parameter key="relative_error_strict" value="false"/>
+        <parameter key="normalized_absolute_error" value="false"/>
+        <parameter key="root_mean_squared_error" value="false"/>
+        <parameter key="root_relative_squared_error" value="false"/>
+        <parameter key="squared_error" value="false"/>
+        <parameter key="correlation" value="false"/>
+        <parameter key="squared_correlation" value="false"/>
+        <parameter key="cross-entropy" value="false"/>
+        <parameter key="margin" value="false"/>
+        <parameter key="soft_margin_loss" value="false"/>
+        <parameter key="logistic_loss" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+        <list key="class_weights"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="12.0.005" expanded="true" height="82" name="Apply Model TRAIN" width="90" x="2658" y="187">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_classification" compatibility="12.0.005" expanded="true" height="82" name="train decision" width="90" x="2792" y="187">
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="true"/>
+        <parameter key="weighted_mean_recall" value="true"/>
+        <parameter key="weighted_mean_precision" value="true"/>
+        <parameter key="spearman_rho" value="false"/>
+        <parameter key="kendall_tau" value="false"/>
+        <parameter key="absolute_error" value="false"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="relative_error_lenient" value="false"/>
+        <parameter key="relative_error_strict" value="false"/>
+        <parameter key="normalized_absolute_error" value="false"/>
+        <parameter key="root_mean_squared_error" value="false"/>
+        <parameter key="root_relative_squared_error" value="false"/>
+        <parameter key="squared_error" value="false"/>
+        <parameter key="correlation" value="false"/>
+        <parameter key="squared_correlation" value="false"/>
+        <parameter key="cross-entropy" value="false"/>
+        <parameter key="margin" value="false"/>
+        <parameter key="soft_margin_loss" value="false"/>
+        <parameter key="logistic_loss" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+        <list key="class_weights"/>
+      </operator>
+      <operator activated="true" class="blending:split_data" compatibility="12.0.005" expanded="true" height="103" name="Split Data (2)" width="90" x="2256" y="595">
+        <enumeration key="partitions">
+          <parameter key="ratio" value="0.7"/>
+          <parameter key="ratio" value="0.3"/>
+        </enumeration>
+        <parameter key="sampling_type" value="automatic"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="concurrency:parallel_random_forest" compatibility="12.0.005" expanded="true" height="103" name="Random Forest" width="90" x="2390" y="493">
+        <parameter key="number_of_trees" value="200"/>
+        <parameter key="criterion" value="gain_ratio"/>
+        <parameter key="maximal_depth" value="20"/>
+        <parameter key="apply_pruning" value="true"/>
+        <parameter key="confidence" value="0.1"/>
+        <parameter key="apply_prepruning" value="true"/>
+        <parameter key="minimal_gain" value="0.01"/>
+        <parameter key="minimal_leaf_size" value="2"/>
+        <parameter key="minimal_size_for_split" value="4"/>
+        <parameter key="number_of_prepruning_alternatives" value="3"/>
+        <parameter key="random_splits" value="false"/>
+        <parameter key="guess_subset_ratio" value="true"/>
+        <parameter key="subset_ratio" value="0.2"/>
+        <parameter key="voting_strategy" value="confidence vote"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+        <parameter key="enable_parallel_execution" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.0.005" expanded="true" height="103" name="Multiply (5)" width="90" x="2524" y="595"/>
+      <operator activated="true" class="apply_model" compatibility="12.0.005" expanded="true" height="82" name="Apply Model (2)" width="90" x="2658" y="697">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_classification" compatibility="12.0.005" expanded="true" height="82" name="test forest" width="90" x="2792" y="697">
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="true"/>
+        <parameter key="weighted_mean_recall" value="true"/>
+        <parameter key="weighted_mean_precision" value="true"/>
+        <parameter key="spearman_rho" value="false"/>
+        <parameter key="kendall_tau" value="false"/>
+        <parameter key="absolute_error" value="false"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="relative_error_lenient" value="false"/>
+        <parameter key="relative_error_strict" value="false"/>
+        <parameter key="normalized_absolute_error" value="false"/>
+        <parameter key="root_mean_squared_error" value="false"/>
+        <parameter key="root_relative_squared_error" value="false"/>
+        <parameter key="squared_error" value="false"/>
+        <parameter key="correlation" value="false"/>
+        <parameter key="squared_correlation" value="false"/>
+        <parameter key="cross-entropy" value="false"/>
+        <parameter key="margin" value="false"/>
+        <parameter key="soft_margin_loss" value="false"/>
+        <parameter key="logistic_loss" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+        <list key="class_weights"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="12.0.005" expanded="true" height="82" name="Apply Model" width="90" x="2658" y="493">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_classification" compatibility="12.0.005" expanded="true" height="82" name="train forest" width="90" x="2792" y="493">
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="true"/>
+        <parameter key="weighted_mean_recall" value="true"/>
+        <parameter key="weighted_mean_precision" value="true"/>
+        <parameter key="spearman_rho" value="false"/>
+        <parameter key="kendall_tau" value="false"/>
+        <parameter key="absolute_error" value="false"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="relative_error_lenient" value="false"/>
+        <parameter key="relative_error_strict" value="false"/>
+        <parameter key="normalized_absolute_error" value="false"/>
+        <parameter key="root_mean_squared_error" value="false"/>
+        <parameter key="root_relative_squared_error" value="false"/>
+        <parameter key="squared_error" value="false"/>
+        <parameter key="correlation" value="false"/>
+        <parameter key="squared_correlation" value="false"/>
+        <parameter key="cross-entropy" value="false"/>
+        <parameter key="margin" value="false"/>
+        <parameter key="soft_margin_loss" value="false"/>
+        <parameter key="logistic_loss" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+        <list key="class_weights"/>
+      </operator>
+      <operator activated="true" class="write_csv" compatibility="12.0.005" expanded="true" height="82" name="Write CSV (2)" width="90" x="2055" y="34">
+        <parameter key="csv_file" value="C:/Users/bruno/Documents/acidentes_modelaje.csv"/>
+        <parameter key="column_separator" value=","/>
+        <parameter key="write_attribute_names" value="true"/>
+        <parameter key="quote_nominal_values" value="true"/>
+        <parameter key="format_date_attributes" value="true"/>
+        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
+        <parameter key="append_to_file" value="false"/>
+        <parameter key="encoding" value="SYSTEM"/>
+      </operator>
+      <operator activated="true" class="retrieve" compatibility="12.0.005" expanded="true" height="68" name="Retrieve acidentes_modelaje" width="90" x="2122" y="901">
+        <parameter key="repository_entry" value="acidentes_modelaje"/>
+      </operator>
+      <operator activated="true" class="blending:select_attributes" compatibility="12.0.005" expanded="true" height="82" name="Select Attributes (4)" width="90" x="2256" y="901">
+        <parameter key="type" value="include attributes"/>
+        <parameter key="attribute_filter_type" value="a subset"/>
+        <parameter key="select_attribute" value="severity_num"/>
+        <parameter key="select_subset" value="longitude␞latitude"/>
+        <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+      </operator>
+      <operator activated="false" class="blending:select_attributes" compatibility="12.0.005" expanded="true" height="82" name="Select Attributes (5)" width="90" x="2390" y="901">
+        <parameter key="type" value="include attributes"/>
+        <parameter key="attribute_filter_type" value="a subset"/>
+        <parameter key="select_attribute" value=""/>
+        <parameter key="select_subset" value="speed_limit␞num_vehicles␞num_casualties␞latitude␞longitude␞hour_of_day␞time_period"/>
+        <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+      </operator>
+      <operator activated="true" class="normalize" compatibility="12.0.005" expanded="true" height="103" name="Normalize" width="90" x="2524" y="901">
+        <parameter key="return_preprocessing_model" value="false"/>
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="attribute" value=""/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="numeric"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="real"/>
+        <parameter key="block_type" value="value_series"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_series_end"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="method" value="Z-transformation"/>
+        <parameter key="min" value="0.0"/>
+        <parameter key="max" value="1.0"/>
+        <parameter key="allow_negative_values" value="false"/>
+      </operator>
+      <operator activated="true" class="concurrency:k_means" compatibility="12.0.005" expanded="true" height="82" name="Clustering" width="90" x="2658" y="901">
+        <parameter key="add_cluster_attribute" value="true"/>
+        <parameter key="add_as_label" value="true"/>
+        <parameter key="remove_unlabeled" value="false"/>
+        <parameter key="k" value="4"/>
+        <parameter key="max_runs" value="10"/>
+        <parameter key="determine_good_start_values" value="true"/>
+        <parameter key="measure_types" value="BregmanDivergences"/>
+        <parameter key="mixed_measure" value="MixedEuclideanDistance"/>
+        <parameter key="nominal_measure" value="NominalDistance"/>
+        <parameter key="numerical_measure" value="EuclideanDistance"/>
+        <parameter key="divergence" value="SquaredEuclideanDistance"/>
+        <parameter key="kernel_type" value="radial"/>
+        <parameter key="kernel_gamma" value="1.0"/>
+        <parameter key="kernel_sigma1" value="1.0"/>
+        <parameter key="kernel_sigma2" value="0.0"/>
+        <parameter key="kernel_sigma3" value="2.0"/>
+        <parameter key="kernel_degree" value="3.0"/>
+        <parameter key="kernel_shift" value="1.0"/>
+        <parameter key="kernel_a" value="1.0"/>
+        <parameter key="kernel_b" value="0.0"/>
+        <parameter key="max_optimization_steps" value="100"/>
+        <parameter key="use_local_random_seed" value="false"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="cluster_distance_performance" compatibility="12.0.005" expanded="true" height="103" name="K-MEANS" width="90" x="2792" y="901">
+        <parameter key="main_criterion" value="Avg. within centroid distance"/>
+        <parameter key="main_criterion_only" value="false"/>
+        <parameter key="normalize" value="false"/>
+        <parameter key="maximize" value="false"/>
+      </operator>
+      <connect from_op="Retrieve Accident_Information" from_port="output" to_op="Join" to_port="left"/>
+      <connect from_op="Retrieve Vehicle_Information" from_port="output" to_op="Join" to_port="right"/>
+      <connect from_op="Join" from_port="join" to_op="Sample" to_port="example set input"/>
+      <connect from_op="Sample" from_port="example set output" to_op="Multiply" to_port="input"/>
+      <connect from_op="Multiply" from_port="output 1" to_op="Write CSV" to_port="input"/>
+      <connect from_op="Retrieve accidents_clean_FINAL" from_port="output" to_op="Filter Examples" to_port="example set input"/>
+      <connect from_op="Filter Examples" from_port="example set output" to_op="Select Attributes" to_port="example set input"/>
+      <connect from_op="Select Attributes" from_port="example set output" to_op="Nominal to Numerical" to_port="example set input"/>
+      <connect from_op="Nominal to Numerical" from_port="example set output" to_op="Set Role" to_port="example set input"/>
+      <connect from_op="Set Role" from_port="example set output" to_op="Multiply (2)" to_port="input"/>
+      <connect from_op="Multiply (2)" from_port="output 1" to_op="Severity 2" to_port="example set input"/>
+      <connect from_op="Multiply (2)" from_port="output 2" to_op="Severity 3" to_port="example set input"/>
+      <connect from_op="Multiply (2)" from_port="output 3" to_op="Severity 1" to_port="example set input"/>
+      <connect from_op="Severity 3" from_port="example set output" to_op="Numerical to Polynominal" to_port="example set input"/>
+      <connect from_op="Severity 2" from_port="example set output" to_op="Numerical to Polynominal (3)" to_port="example set input"/>
+      <connect from_op="Severity 1" from_port="example set output" to_op="Numerical to Polynominal (2)" to_port="example set input"/>
+      <connect from_op="Numerical to Polynominal" from_port="example set output" to_op="Sample (4)" to_port="example set input"/>
+      <connect from_op="Sample (4)" from_port="example set output" to_op="Append" to_port="example set 3"/>
+      <connect from_op="Numerical to Polynominal (2)" from_port="example set output" to_op="Sample (5)" to_port="example set input"/>
+      <connect from_op="Sample (5)" from_port="example set output" to_op="Append" to_port="example set 1"/>
+      <connect from_op="Numerical to Polynominal (3)" from_port="example set output" to_op="Sample (6)" to_port="example set input"/>
+      <connect from_op="Sample (6)" from_port="example set output" to_op="Append" to_port="example set 2"/>
+      <connect from_op="Append" from_port="merged set" to_op="Select Attributes (2)" to_port="example set input"/>
+      <connect from_op="Select Attributes (2)" from_port="example set output" to_op="Generate Attributes" to_port="table input"/>
+      <connect from_op="Generate Attributes" from_port="table output" to_op="Set Role (2)" to_port="example set input"/>
+      <connect from_op="Set Role (2)" from_port="example set output" to_op="Select Attributes (3)" to_port="example set input"/>
+      <connect from_op="Select Attributes (3)" from_port="example set output" to_op="Multiply (3)" to_port="input"/>
+      <connect from_op="Multiply (3)" from_port="output 1" to_op="Write CSV (2)" to_port="input"/>
+      <connect from_op="Multiply (3)" from_port="output 2" to_op="Split Data" to_port="example set"/>
+      <connect from_op="Multiply (3)" from_port="output 3" to_op="Split Data (2)" to_port="example set"/>
+      <connect from_op="Split Data" from_port="partition 1" to_op="Decision Tree" to_port="training set"/>
+      <connect from_op="Split Data" from_port="partition 2" to_op="Apply Model TEST" to_port="unlabelled data"/>
+      <connect from_op="Decision Tree" from_port="model" to_op="Multiply (4)" to_port="input"/>
+      <connect from_op="Decision Tree" from_port="exampleSet" to_op="Apply Model TRAIN" to_port="unlabelled data"/>
+      <connect from_op="Multiply (4)" from_port="output 1" to_op="Apply Model TRAIN" to_port="model"/>
+      <connect from_op="Multiply (4)" from_port="output 2" to_op="Apply Model TEST" to_port="model"/>
+      <connect from_op="Apply Model TEST" from_port="labelled data" to_op="test decision" to_port="labelled data"/>
+      <connect from_op="test decision" from_port="performance" to_port="result 6"/>
+      <connect from_op="Apply Model TRAIN" from_port="labelled data" to_op="train decision" to_port="labelled data"/>
+      <connect from_op="train decision" from_port="performance" to_port="result 7"/>
+      <connect from_op="Split Data (2)" from_port="partition 1" to_op="Random Forest" to_port="training set"/>
+      <connect from_op="Split Data (2)" from_port="partition 2" to_op="Apply Model (2)" to_port="unlabelled data"/>
+      <connect from_op="Random Forest" from_port="model" to_op="Multiply (5)" to_port="input"/>
+      <connect from_op="Random Forest" from_port="exampleSet" to_op="Apply Model" to_port="unlabelled data"/>
+      <connect from_op="Multiply (5)" from_port="output 1" to_op="Apply Model" to_port="model"/>
+      <connect from_op="Multiply (5)" from_port="output 2" to_op="Apply Model (2)" to_port="model"/>
+      <connect from_op="Apply Model (2)" from_port="labelled data" to_op="test forest" to_port="labelled data"/>
+      <connect from_op="test forest" from_port="performance" to_port="result 2"/>
+      <connect from_op="Apply Model" from_port="labelled data" to_op="train forest" to_port="labelled data"/>
+      <connect from_op="train forest" from_port="performance" to_port="result 5"/>
+      <connect from_op="Write CSV (2)" from_port="through" to_port="result 1"/>
+      <connect from_op="Retrieve acidentes_modelaje" from_port="output" to_op="Select Attributes (4)" to_port="example set input"/>
+      <connect from_op="Select Attributes (4)" from_port="example set output" to_op="Normalize" to_port="example set input"/>
+      <connect from_op="Normalize" from_port="example set output" to_op="Clustering" to_port="example set"/>
+      <connect from_op="Clustering" from_port="cluster model" to_op="K-MEANS" to_port="cluster model"/>
+      <connect from_op="Clustering" from_port="clustered set" to_op="K-MEANS" to_port="example set"/>
+      <connect from_op="K-MEANS" from_port="performance" to_port="result 3"/>
+      <connect from_op="K-MEANS" from_port="example set" to_port="result 4"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+      <portSpacing port="sink_result 3" spacing="0"/>
+      <portSpacing port="sink_result 4" spacing="0"/>
+      <portSpacing port="sink_result 5" spacing="0"/>
+      <portSpacing port="sink_result 6" spacing="0"/>
+      <portSpacing port="sink_result 7" spacing="0"/>
+      <portSpacing port="sink_result 8" spacing="0"/>
+      <description align="center" color="yellow" colored="false" height="105" resized="false" width="180" x="1358" y="662">Cambio el dummy coding porque me esta creando severity_num = 1, severity_num = 2, severity_num = 3</description>
+      <description align="center" color="yellow" colored="false" height="105" resized="false" width="180" x="1538" y="662">Y ESTO DA ERROR</description>
+      <description align="center" color="yellow" colored="false" height="105" resized="false" width="180" x="1487" y="273">Aqui ajusto los samples para que sea mas o menos proporcional y realista todo</description>
+      <description align="center" color="yellow" colored="false" height="211" resized="false" width="180" x="1154" y="62">ASEGURAR&lt;br&gt;NIVELAR LAS CLASES&lt;br/&gt;resuelto&lt;br&gt;&lt;br&gt;EL SEPARADOR ES ; DEBERIA SER ,resuelto&lt;br&gt;&lt;br&gt;DAY_OF THE_YEAR Y MOOTH&lt;br&gt;SON REDUNDANTES&lt;br/&gt;resuelto&lt;br&gt;</description>
+      <description align="center" color="yellow" colored="false" height="212" resized="false" width="180" x="1372" y="62">&amp;#193;rbol de decisi&amp;#243;n &amp;#8594; usa severity_num como label, funcionar&amp;#225; bien&lt;br&gt;K-Means &amp;#8594; quita severity_num antes, K-Means no es supervisado&lt;br&gt;Escala las columnas num&amp;#233;ricas (speed_limit, latitude, longitude, etc.) con Normalize antes de K-Means</description>
+      <description align="center" color="yellow" colored="false" height="122" resized="false" width="180" x="2470" y="116">EL ARBOL DE DECISION NO ME ESTA FUNCIONANDO BIEN PARECE QUE ESTE MODELO NO ES DE LOS MEJORES PARA ESTE DATASET</description>
+    </process>
+  </operator>
+</process>
