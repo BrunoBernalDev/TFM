@@ -1,0 +1,17 @@
+# ── Deep Learning ─────────────────────────────────────────────────────────
+tensorflow==2.21.0
+keras==3.14.1
+
+# ── Datos y álgebra ───────────────────────────────────────────────────────
+numpy==1.26.4        # TF 2.21 requiere >=1.26.0; 1.26.x es la rama 1.x más estable
+pandas==2.2.3
+
+# ── Visualización ─────────────────────────────────────────────────────────
+matplotlib==3.9.4
+seaborn==0.13.2
+
+# ── Machine Learning clásico ──────────────────────────────────────────────
+scikit-learn==1.5.2
+
+# ── Big Data ──────────────────────────────────────────────────────────────
+pyspark==3.5.3       # 3.5.x es la rama LTS; 4.x aún en preview y requiere Java 17+
